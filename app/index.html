@@ -50,8 +50,8 @@
 
   <main>
     <p>
-      Here’s a short intro to the page. Below you can select an origin and
-      destination using the map’s geocoder search boxes.
+      Select an <u>origin</u> (Shift Click) and
+    <u>destination</u> (Alt/Option Click) using the map’s geocoder search boxes.
     </p>
 
     <div id="map"></div>
@@ -73,6 +73,21 @@
       After choosing both points, a straight line will appear between them. You
       can then use the coordinates in your own logic.
     </p>
+
+    <!--TODO: add a section for the sun position-->
+    <!-- import { sunAndFacing } from './sun-facing.js';
+
+    const origin = { lat: 40.7128, lon: -74.0060 }; // NYC
+    const dest   = { lat: 34.0522, lon: -118.2437 }; // LA
+    const when   = new Date();
+    
+    const { observerAz, sunAz, sunAlt } = sunAndFacing(origin, dest, when, 10);
+    console.log(observerAz, sunAz, sunAlt);     -->
+    <div>Observer azimuth: <code id="obsAz">—</code></div>
+    <div>Sun azimuth: <code id="sunAz">—</code></div>
+    <div>Sun altitude: <code id="sunAlt">—</code></div>
+
+
   </main>
 
   <footer>
