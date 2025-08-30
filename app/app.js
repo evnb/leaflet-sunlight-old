@@ -82,29 +82,59 @@ const geocoderOpts = {
   placeholder: '' // set individually below
 };
 
-// Origin
-const originCtrl = L.Control.geocoder({
-  ...geocoderOpts,
-  placeholder: 'Origin (address, place…)'
-}).on('markgeocode', e => {
-  const latlng = e.geocode.center;
-  setMarker('origin', latlng);
-  state.origin = { lat: latlng.lat, lng: latlng.lng, name: e.geocode.name || '' };
-  updateReadout();
-  drawLineIfBoth();
-}).addTo(map);
+// Common handler that works for either event shape
+function onGeocode(kind, e) {
+  // e.geocode (markgeocode) OR e (select) depending on event
+  const g = e.geocode || e;
+  if (!g || !g.center) return;
 
-// Destination
-const destCtrl = L.Control.geocoder({
-  ...geocoderOpts,
-  placeholder: 'Destination (address, place…)'
-}).on('markgeocode', e => {
-  const latlng = e.geocode.center;
-  setMarker('destination', latlng);
-  state.destination = { lat: latlng.lat, lng: latlng.lng, name: e.geocode.name || '' };
+  // Nominatim returns Leaflet LatLng with .lat/.lng
+  const latlng = g.center;
+  setMarker(kind, latlng);
+
+  const name =
+    g.name || (g.properties && g.properties.display_name) || g.html || "";
+
+  if (kind === "origin") {
+    state.origin = { lat: latlng.lat, lng: latlng.lng, name };
+  } else {
+    state.destination = { lat: latlng.lat, lng: latlng.lng, name };
+  }
+
   updateReadout();
   drawLineIfBoth();
-}).addTo(map);
+}
+
+// Origin control
+const originCtrl = L.Control.geocoder({
+  defaultMarkGeocode: false,
+  geocoder: L.Control.Geocoder.nominatim(),
+  placeholder: "Origin (address, place…)"
+});
+originCtrl.on("markgeocode", (e) => onGeocode("origin", e));
+originCtrl.on("select", (e) => onGeocode("origin", e));
+originCtrl.addTo(map);
+
+// Destination control
+const destCtrl = L.Control.geocoder({
+  defaultMarkGeocode: false,
+  geocoder: L.Control.Geocoder.nominatim(),
+  placeholder: "Destination (address, place…)"
+});
+destCtrl.on("markgeocode", (e) => onGeocode("destination", e));
+destCtrl.on("select", (e) => onGeocode("destination", e));
+destCtrl.addTo(map);
+
+// --- OPTIONAL TWEAK: set origin/destination by clicking map ---
+// Shift-click → set Origin
+// Alt/Option-click → set Destination
+map.on("click", (ev) => {
+    if (ev.originalEvent.shiftKey) {
+      onGeocode("origin", { center: ev.latlng, name: "Picked on map" });
+    } else if (ev.originalEvent.altKey) {
+      onGeocode("destination", { center: ev.latlng, name: "Picked on map" });
+    }
+  });
 
 // “Use these coords” button (hook up your own app logic here)
 document.getElementById('useCoordsBtn').addEventListener('click', () => {
