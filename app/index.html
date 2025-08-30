@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Leaflet — Origin/Destination (Geocode) + Straight Line</title>
+  <title>Leaflet — OD Geocode + Straight Line (No Routing)</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-  <!-- Leaflet CSS/JS -->
+  <!-- Leaflet CSS/JS (globals) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -23,12 +23,11 @@
       box-shadow: 0 2px 8px rgba(0,0,0,.1);
     }
     .readout code { background: #f6f8fa; padding: 2px 4px; border-radius: 4px; }
-    /* Make the two geocoder boxes stack in the top-left */
+    /* stack geocoders in top-left */
     .leaflet-top.leaflet-left .leaflet-control {
       margin-bottom: 8px;
       width: min(360px, calc(100vw - 20px));
     }
-    /* Slightly bigger inputs */
     .leaflet-control-geocoder-form input {
       height: 34px; font-size: 14px;
     }
@@ -50,6 +49,7 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Your app entrypoint -->
+  <script type="module" src="./main.js"></script>
 </body>
 </html>
