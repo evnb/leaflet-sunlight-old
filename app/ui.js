@@ -1,8 +1,8 @@
 // ui.js — buttons, URL prefill, and (optional) map click tweak
-import { map } from './map.js';
-import { state } from './state.js';
-import { onGeocode } from './geocode.js';
-import { clearAll } from './helpers.js';
+import { map } from './map/map.js';
+import { state } from './map/state.js';
+import { onGeocode } from './map/geocode.js';
+import { clearAll } from './map/helpers.js';
 
 export function initUI() {
   // Use these coords → your integration point
