@@ -1,7 +1,7 @@
 import './map/map.js';
 import { initGeocoders } from './map/geocode.js';
 import { initUI } from './map/ui.js';
-import { sunAndFacing } from './sun-facing.js';
+import { sunAndFacing } from './astro/sun-facing.js';
 import { initAstroUI } from './astro/ui.js';
 
 initGeocoders();

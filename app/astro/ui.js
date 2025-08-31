@@ -1,6 +1,6 @@
 // astro/ui.js
 import { state } from '../map/state.js';
-import { sunAndFacing } from '../sun-facing.js';
+import { sunAndFacing } from './sun-facing.js';
 import { map } from '../map/map.js'; // optional: also update on click bursts
 
 export function initAstroUI() {
