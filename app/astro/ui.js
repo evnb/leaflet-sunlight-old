@@ -1,60 +1,66 @@
 // astro/ui.js
 import { state } from '../map/state.js';
 import { sunAndFacing } from '../sun-facing.js';
+import { map } from '../map/map.js'; // optional: also update on click bursts
 
 export function initAstroUI() {
-  // Create a panel to show results (reuse .readout styling)
-  const panel = document.createElement('div');
-  panel.id = 'astroPanel';
-  panel.className = 'readout';
-  panel.innerHTML = `
-    <strong>Sun & Facing</strong>
-    <div>Observer azimuth: <code id="obsAz">—</code></div>
-    <div>Sun azimuth: <code id="sunAz">—</code></div>
-    <div>Sun altitude: <code id="sunAlt">—</code></div>
-  `;
+  // Run once on load (covers URL prefill case)
+  scheduleUpdate();
 
-  // Insert right after the existing .readout block
-  const firstReadout = document.querySelector('.readout');
-  if (firstReadout && firstReadout.parentNode) {
-    firstReadout.parentNode.insertBefore(panel, firstReadout.nextSibling);
-  } else {
-    document.body.appendChild(panel);
+  // Recompute anytime the Picked Points readout text changes.
+  // This avoids touching map/ui.js and still reacts to geocoder + map picks.
+  const originNode = document.getElementById('originDisplay');
+  const destNode   = document.getElementById('destinationDisplay');
+
+  const mo = new MutationObserver(scheduleUpdate);
+  if (originNode) mo.observe(originNode, { childList: true, characterData: true, subtree: true });
+  if (destNode)   mo.observe(destNode,   { childList: true, characterData: true, subtree: true });
+
+  // Also listen to map clicks (Shift/Alt) as a lightweight extra signal.
+  // This is harmless; geocoder picks are still captured via MutationObserver.
+  if (map && map.on) {
+    map.on('click', scheduleUpdate);
+  }
+}
+
+/* ---------- helpers ---------- */
+
+let raf = null;
+function scheduleUpdate() {
+  if (raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = null;
+    updateSunStats();
+  });
+}
+
+function updateSunStats() {
+  const o = toLatLon(state.origin);
+  const d = toLatLon(state.destination);
+
+  if (!o || !d) {
+    setAll('#obsAz', '—');
+    setAll('#sunAz', '—');
+    setAll('#sunAlt', '—');
+    return;
   }
 
-  // Hook into the same button your UI uses
-  const btn = document.getElementById('useCoordsBtn');
-  if (!btn) return;
+  // Log the geocoded coordinates every change
+  console.log('Origin lat/lon:', o);
+  console.log('Destination lat/lon:', d);
 
-  btn.addEventListener('click', () => {
-    if (!state.origin || !state.destination) {
-      return; // existing UI already alerts for missing points
-    }
+  const when = new Date();           // now; Astronomy treats Date as UTC
+  const elevMeters = 0;              // tweak if you have elevation
+  const { observerAz, sunAz, sunAlt } = sunAndFacing(o, d, when, elevMeters);
 
-    const o = toLatLon(state.origin);
-    const d = toLatLon(state.destination);
-    if (!o || !d) {
-      console.warn('Could not normalize coordinates from state:', state);
-      return;
-    }
-
-    // Log geocoded coordinates
-    console.log('Origin lat/lon:', o);
-    console.log('Destination lat/lon:', d);
-
-    // Compute angles (degrees)
-    const when = new Date();
-    const { observerAz, sunAz, sunAlt } = sunAndFacing(o, d, when, /*elevMeters=*/0);
-
-    // Update UI
-    setText('obsAz', fmtDeg(observerAz));
-    setText('sunAz', fmtDeg(sunAz));
-    setText('sunAlt', fmtDeg(sunAlt));
-  }, { passive: true });
+  setAll('#obsAz', fmtDeg(observerAz));
+  setAll('#sunAz', fmtDeg(sunAz));
+  setAll('#sunAlt', fmtDeg(sunAlt));
 }
 
 function toLatLon(obj) {
   if (!obj) return null;
+  // Leaflet LatLng or plain object
   if (typeof obj.lat === 'number' && typeof obj.lng === 'number') return { lat: obj.lat, lon: obj.lng };
   if (typeof obj.latitude === 'number' && typeof obj.longitude === 'number') return { lat: obj.latitude, lon: obj.longitude };
   if (obj.center) return toLatLon(obj.center);
@@ -66,9 +72,9 @@ function toLatLon(obj) {
   return null;
 }
 
-function setText(id, text) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
+function setAll(selector, text) {
+  // Handles your duplicate IDs by updating *all* matches.
+  document.querySelectorAll(selector).forEach(el => { el.textContent = text; });
 }
 
 function fmtDeg(x) {
