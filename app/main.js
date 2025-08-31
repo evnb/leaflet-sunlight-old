@@ -2,9 +2,11 @@ import './map/map.js';
 import { initGeocoders } from './map/geocode.js';
 import { initUI } from './map/ui.js';
 import { sunAndFacing } from './sun-facing.js';
+import { initAstroUI } from './astro/ui.js';
 
 initGeocoders();
 initUI();
+initAstroUI();
 
 // Example run with the points you already choose elsewhere.
 // If you want to hardcode for now:

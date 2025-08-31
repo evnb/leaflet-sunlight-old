@@ -74,15 +74,20 @@
       can then use the coordinates in your own logic.
     </p>
 
-    <!--TODO: add a section for the sun position-->
-    <!-- import { sunAndFacing } from './sun-facing.js';
-
-    const origin = { lat: 40.7128, lon: -74.0060 }; // NYC
-    const dest   = { lat: 34.0522, lon: -118.2437 }; // LA
-    const when   = new Date();
-    
-    const { observerAz, sunAz, sunAlt } = sunAndFacing(origin, dest, when, 10);
-    console.log(observerAz, sunAz, sunAlt);     -->
+    <!-- section for the sun position-->
+    <div class="readout">
+        <strong>Sun Stats:</strong>
+        <div>Observer azimuth: <code id="obsAz">—</code></div>
+        <div>Sun azimuth: <code id="sunAz">—</code></div>
+        <div>Sun altitude: <code id="sunAlt">—</code></div>
+        <div style="margin-top:6px;">
+          <button id="useCoordsBtn">Use these in my custom code</button>
+          <button id="clearBtn" style="margin-left:6px;">Clear</button>
+        </div>
+        <div style="margin-top:6px; font-size:12px; opacity:.85;">
+          Sun calculations using <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a> • 
+        </div>
+    </div>
     <div>Observer azimuth: <code id="obsAz">—</code></div>
     <div>Sun azimuth: <code id="sunAz">—</code></div>
     <div>Sun altitude: <code id="sunAlt">—</code></div>
