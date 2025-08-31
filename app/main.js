@@ -1,6 +1,6 @@
 import './map/map.js';
 import { initGeocoders } from './map/geocode.js';
-import { initUI } from './ui.js';
+import { initUI } from './map/ui.js';
 import { sunAndFacing } from './sun-facing.js';
 
 initGeocoders();
